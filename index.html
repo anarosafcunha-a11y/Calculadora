@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Calculadora</title>
+  <!-- Carregamento não bloqueante do Google Fonts com fallback imediato -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" media="print" onload="this.media='all'" />
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" />
+  </noscript>
+  <style>
+    /* ==========================================================================
+       Variáveis de Tema (Material You / Android)
+       ========================================================================== */
+    :root {
+      --font-google: "Google Sans", "Plus Jakarta Sans", "Roboto", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --bg-app: #f4f7f9;
+      --bg-surface: #e8eef3;
+      --bg-menu: #e2e9ef;
+      --bg-modal: #ffffff;
+      --text-primary: #14191f;
+      --text-secondary: #53606e;
+      --text-muted: #727f8d;
+      --border-subtle: rgba(20, 25, 31, 0.1);
+      --shadow-menu: 0 10px 30px rgba(15, 23, 42, 0.16);
+      --shadow-modal: 0 18px 45px rgba(15, 23, 42, 0.24);
+
+      /* Teclas */
+      --key-num: #e3e7ed;
+      --key-num-active: #cfd6e0;
+      --key-op: #d6e4f2;
+      --key-op-active: #bfd4ea;
+      --key-ac: #bfe1f8;
+      --key-ac-text: #14191f;
+      --key-ac-active: #a3d2f2;
+      --key-sci: #dce7f3;
+      --key-sci-active: #c5d7ea;
+      --key-eq: #5e5473;
+      --key-eq-text: #ffffff;
+      --key-eq-active: #4b425e;
+      --accent: #0b6e82;
+      --accent-soft: rgba(11, 110, 130, 0.14);
+      --scrollbar: rgba(11, 110, 130, 0.55);
+      color-scheme: light;
+    }
+
+    html[data-resolved-theme="dark"],
+    html[data-theme="dark"] {
+      --bg-app: #0d1316;
+      --bg-surface: #151d21;
+      --bg-menu: #1e282e;
+      --bg-modal: #161f24;
+      --text-primary: #e8eef2;
+      --text-secondary: #9fb0ba;
+      --text-muted: #768892;
+      --border-subtle: rgba(232, 238, 242, 0.12);
+      --shadow-menu: 0 12px 32px rgba(0, 0, 0, 0.65);
+      --shadow-modal: 0 20px 50px rgba(0, 0, 0, 0.75);
+
+      --key-num: #1d2428;
+      --key-num-active: #2b343a;
+      --key-op: #293c47;
+      --key-op-active: #364f5e;
+      --key-ac: #084e68;
+      --key-ac-text: #ffffff;
+      --key-ac-active: #0c6587;
+      --key-sci: #293c47;
+      --key-sci-active: #364f5e;
+      --key-eq: #c5b6e8;
+      --key-eq-text: #181424;
+      --key-eq-active: #b3a2dc;
+      --accent: #68b8f5;
+      --accent-soft: rgba(104, 184, 245, 0.16);
+      --scrollbar: rgba(104, 184, 245, 0.65);
+      color-scheme: dark;
+    }
+
+    html[data-resolved-theme="light"] {
+      color-scheme: light;
+    }
+
+    /* ==========================================================================
+       Reset e Estrutura Base (sempre visível em 100dvh / WebView / Editor)
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-google);
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    button, input {
+      font-family: var(--font-google);
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-app);
+      overflow: hidden;
+    }
+
+    /* ==========================================================================
+       Barra Superior
+       ========================================================================== */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px 4px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.16s ease, transform 0.1s ease;
+    }
+
+    .icon-btn:active {
+      background-color: var(--accent-soft);
+      transform: scale(0.94);
+    }
+
+    .icon-btn svg {
+      width: 24px;
+      height: 24px;
+      fill: currentColor;
+    }
+
+    /* ==========================================================================
+       Menu Suspenso dos Três Pontinhos
+       ========================================================================== */
+    .menu-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      display: none;
+    }
+
+    .menu-backdrop.open {
+      display: block;
+    }
+
+    .overflow-menu {
+      position: absolute;
+      top: 56px;
+      right: 14px;
+      width: 236px;
+      background-color: var(--bg-menu);
+      border-radius: 20px;
+      padding: 8px 0;
+      box-shadow: var(--shadow-menu);
+      border: 1px solid var(--border-subtle);
+      z-index: 40;
+      opacity: 0;
+      transform: translateY(-8px) scale(0.96);
+      transform-origin: top right;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .overflow-menu.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .menu-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 16px;
+      font-weight: 400;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .menu-item:active, .menu-item:hover {
+      background-color: var(--accent-soft);
+    }
+
+    .menu-item svg {
+      width: 24px;
+      height: 24px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       Área de Exibição (Expressão + Indicador Lateral + Prévia)
+       ========================================================================== */
+    .display-area {
+      flex: 1;
+      min-height: 96px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 8px 16px 10px 20px;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mode-indicator {
+      position: absolute;
+      top: 6px;
+      left: 22px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .display-scroll-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      width: 100%;
+      position: relative;
+    }
+
+    .display-scroll-track {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .expression-input {
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      white-space: nowrap;
+      text-align: right;
+      font-size: clamp(2.1rem, 9vw, 3.35rem);
+      font-weight: 400;
+      line-height: 1.18;
+      color: var(--text-primary);
+      scrollbar-width: none;
+      transition: font-size 0.18s ease, color 0.2s ease;
+    }
+
+    .expression-input::-webkit-scrollbar {
+      display: none;
+    }
+
+    .expression-input.compact {
+      font-size: clamp(1.55rem, 6.2vw, 2.2rem);
+    }
+
+    /* Indicador lateral direito no visor */
+    .scroll-indicator {
+      width: 3px;
+      height: 58px;
+      border-radius: 999px;
+      background-color: var(--accent);
+      flex-shrink: 0;
+      opacity: 0.9;
+    }
+
+    .cursor-bar {
+      width: 2.5px;
+      height: 1.05em;
+      background-color: var(--accent);
+      border-radius: 2px;
+      flex-shrink: 0;
+      animation: blink 1.1s steps(1, end) infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .preview-output {
+      min-height: 36px;
+      text-align: right;
+      font-size: clamp(1.25rem, 5.2vw, 1.85rem);
+      font-weight: 400;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transition: color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .preview-output.error {
+      color: #c93b4b;
+      font-size: 1.1rem;
+    }
+
+    /* ==========================================================================
+       Botão de Alternância (Setas expandir/recolher)
+       ========================================================================== */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 16px 8px;
+      flex-shrink: 0;
+    }
+
+    .toggle-sci-btn {
+      width: 46px;
+      height: 38px;
+      border: none;
+      border-radius: 14px;
+      background: transparent;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.16s ease, transform 0.2s ease;
+    }
+
+    .toggle-sci-btn:active {
+      background-color: var(--accent-soft);
+      transform: scale(0.94);
+    }
+
+    .toggle-sci-btn svg {
+      width: 22px;
+      height: 22px;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ==========================================================================
+       Teclados (Científico Expansível + Padrão Material You)
+       ========================================================================== */
+    .keypad-container {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 0 12px 14px;
+      flex-shrink: 0;
+    }
+
+    .scientific-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      overflow: hidden;
+    }
+
+    .scientific-panel.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .scientific-inner {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding-bottom: 2px;
+    }
+
+    .standard-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .key {
+      border: none;
+      outline: none;
+      cursor: pointer;
+      font-family: var(--font-google);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: background-color 0.14s ease, border-radius 0.18s ease, transform 0.08s ease;
+      touch-action: manipulation;
+    }
+
+    .key:active {
+      transform: scale(0.94);
+    }
+
+    .key-sci {
+      height: 44px;
+      border-radius: 999px;
+      background-color: var(--key-sci);
+      color: var(--text-primary);
+      font-size: clamp(0.95rem, 3.8vw, 1.12rem);
+      font-weight: 500;
+    }
+
+    .key-sci:active {
+      background-color: var(--key-sci-active);
+    }
+
+    .key-sci.active-state {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .key-num,
+    .key-op,
+    .key-ac,
+    .key-eq {
+      height: clamp(56px, 9.2dvh, 76px);
+      border-radius: 999px;
+      font-size: clamp(1.35rem, 5.6vw, 1.85rem);
+      font-weight: 400;
+    }
+
+    .key-num {
+      background-color: var(--key-num);
+      color: var(--text-primary);
+    }
+
+    .key-num:active {
+      background-color: var(--key-num-active);
+      border-radius: 28px;
+    }
+
+    .key-op {
+      background-color: var(--key-op);
+      color: var(--text-primary);
+      font-size: clamp(1.5rem, 6vw, 2rem);
+    }
+
+    .key-op:active {
+      background-color: var(--key-op-active);
+      border-radius: 28px;
+    }
+
+    .key-ac {
+      background-color: var(--key-ac);
+      color: var(--key-ac-text);
+      font-weight: 500;
+    }
+
+    .key-ac:active {
+      background-color: var(--key-ac-active);
+      border-radius: 28px;
+    }
+
+    .key-eq {
+      background-color: var(--key-eq);
+      color: var(--key-eq-text);
+      font-size: clamp(1.6rem, 6.4vw, 2.1rem);
+    }
+
+    .key-eq:active {
+      background-color: var(--key-eq-active);
+      border-radius: 28px;
+    }
+
+    .app-shell.sci-open .key-num,
+    .app-shell.sci-open .key-op,
+    .app-shell.sci-open .key-ac,
+    .app-shell.sci-open .key-eq {
+      height: clamp(46px, 6.8dvh, 58px);
+      font-size: clamp(1.2rem, 4.8vw, 1.55rem);
+    }
+
+    .key svg {
+      width: 26px;
+      height: 26px;
+      fill: currentColor;
+    }
+
+    /* ==========================================================================
+       Painel / Gaveta de Histórico
+       ========================================================================== */
+    .history-drawer {
+      position: absolute;
+      inset: 0;
+      background-color: var(--bg-app);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .history-drawer.open {
+      transform: translateY(0);
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .history-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .history-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .history-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .history-clear-btn {
+      border: none;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 18px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar) transparent;
+    }
+
+    .history-item {
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-surface);
+      border-radius: 18px;
+      padding: 14px 18px;
+      text-align: right;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .history-item:active {
+      transform: scale(0.98);
+      background-color: var(--accent-soft);
+    }
+
+    .history-expr {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+      word-break: break-all;
+    }
+
+    .history-res {
+      font-size: 1.55rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .history-empty {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      gap: 10px;
+      padding: 32px;
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       Modal Escolher Tema
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(3px);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background-color: var(--bg-modal);
+      border-radius: 26px;
+      padding: 22px;
+      box-shadow: var(--shadow-modal);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .modal-title {
+      margin: 0 0 16px;
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    .theme-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .theme-option {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 14px;
+      padding: 13px 16px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 1rem;
+      cursor: pointer;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .theme-option input[type="radio"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      border: 2px solid var(--text-secondary);
+      display: grid;
+      place-content: center;
+      margin: 0;
+      flex-shrink: 0;
+      transition: border-color 0.16s ease;
+    }
+
+    .theme-option input[type="radio"]::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      transform: scale(0);
+      background-color: var(--accent);
+      transition: transform 0.16s ease;
+    }
+
+    .theme-option input[type="radio"]:checked {
+      border-color: var(--accent);
+    }
+
+    .theme-option input[type="radio"]:checked::before {
+      transform: scale(1);
+    }
+
+    .theme-option.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 600;
+    }
+
+    .modal-footer {
+      margin-top: 18px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .modal-cancel-btn {
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .modal-close-btn {
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Toast discreto */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translate(-50%, 24px);
+      background: var(--bg-menu);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-menu);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 60;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Barra Superior -->
+    <header class="top-bar">
+      <button class="icon-btn" id="btnHistory" aria-label="Histórico" title="Histórico" type="button">
+        <svg viewBox="0 0 24 24">
+          <path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/>
+        </svg>
+      </button>
+
+      <button class="icon-btn" id="btnMore" aria-label="Mais opções" title="Mais opções" type="button">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Backdrop do menu suspenso -->
+    <div class="menu-backdrop" id="menuBackdrop"></div>
+
+    <!-- Menu suspenso dos três pontinhos -->
+    <div class="overflow-menu" id="overflowMenu" role="menu">
+      <button class="menu-item" id="menuClearHistory" role="menuitem" type="button">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M6 19c0 1.1.9 2 2 2h4.2c-.13-.32-.2-.66-.2-1H8V7h8v4.08c.7.08 1.37.28 2 .59V7h2V5h-5l-1-1H9L8 5H3v2h3v12zm11.5-8c-2.49 0-4.5 2.01-4.5 4.5S15.01 20 17.5 20s4.5-2.01 4.5-4.5S19.99 11 17.5 11zm.5 5h-3v-1h2v-2.5h1V16z"/>
+        </svg>
+        <span>Limpar histórico</span>
+      </button>
+      <button class="menu-item" id="menuChooseTheme" role="menuitem" type="button">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
+        </svg>
+        <span>Escolher tema</span>
+      </button>
+    </div>
+
+    <!-- Área de Exibição -->
+    <section class="display-area" aria-live="polite">
+      <span class="mode-indicator" id="modeIndicator">DEG</span>
+      <div class="display-scroll-wrap">
+        <div class="display-scroll-track">
+          <div class="expression-input" id="expressionDisplay"></div>
+          <div class="cursor-bar" id="cursorBar"></div>
+        </div>
+        <span class="scroll-indicator" id="scrollIndicator" aria-hidden="true"></span>
+      </div>
+      <div class="preview-output" id="previewDisplay"></div>
+    </section>
+
+    <!-- Botão de Alternância com Setas -->
+    <div class="toggle-row">
+      <button class="toggle-sci-btn" id="btnToggleSci" aria-label="Expandir teclado científico" title="Expandir / recolher teclado científico" type="button">
+        <svg id="toggleSciIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="7 10 12 5 17 10"></polyline>
+          <polyline points="7 14 12 19 17 14"></polyline>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Teclado -->
+    <main class="keypad-container">
+      <!-- 3 linhas científicas expansíveis -->
+      <div class="scientific-panel" id="scientificPanel">
+        <div class="scientific-inner">
+          <button class="key key-sci" data-action="insert" data-value="√(" type="button">√</button>
+          <button class="key key-sci" data-action="insert" data-value="π" type="button">π</button>
+          <button class="key key-sci" data-action="insert" data-value="^" type="button">^</button>
+          <button class="key key-sci" data-action="insert" data-value="!" type="button">!</button>
+
+          <button class="key key-sci" id="btnDegRad" data-action="toggle-deg" type="button">Deg</button>
+          <button class="key key-sci" id="btnSin" data-action="trig" data-fn="sin" type="button">sin</button>
+          <button class="key key-sci" id="btnCos" data-action="trig" data-fn="cos" type="button">cos</button>
+          <button class="key key-sci" id="btnTan" data-action="trig" data-fn="tan" type="button">tan</button>
+
+          <button class="key key-sci" id="btnInv" data-action="toggle-inv" type="button">Inv</button>
+          <button class="key key-sci" data-action="insert" data-value="e" type="button">e</button>
+          <button class="key key-sci" data-action="insert" data-value="ln(" type="button">ln</button>
+          <button class="key key-sci" data-action="insert" data-value="log(" type="button">log</button>
+        </div>
+      </div>
+
+      <!-- Teclado padrão -->
+      <div class="standard-grid">
+        <button class="key key-ac" data-action="clear" type="button">AC</button>
+        <button class="key key-op" data-action="paren" type="button">( )</button>
+        <button class="key key-op" data-action="insert" data-value="%" type="button">%</button>
+        <button class="key key-op" data-action="insert" data-value="÷" type="button">÷</button>
+
+        <button class="key key-num" data-action="insert" data-value="7" type="button">7</button>
+        <button class="key key-num" data-action="insert" data-value="8" type="button">8</button>
+        <button class="key key-num" data-action="insert" data-value="9" type="button">9</button>
+        <button class="key key-op" data-action="insert" data-value="×" type="button">×</button>
+
+        <button class="key key-num" data-action="insert" data-value="4" type="button">4</button>
+        <button class="key key-num" data-action="insert" data-value="5" type="button">5</button>
+        <button class="key key-num" data-action="insert" data-value="6" type="button">6</button>
+        <button class="key key-op" data-action="insert" data-value="−" type="button">−</button>
+
+        <button class="key key-num" data-action="insert" data-value="1" type="button">1</button>
+        <button class="key key-num" data-action="insert" data-value="2" type="button">2</button>
+        <button class="key key-num" data-action="insert" data-value="3" type="button">3</button>
+        <button class="key key-op" data-action="insert" data-value="+" type="button">+</button>
+
+        <button class="key key-num" data-action="insert" data-value="0" type="button">0</button>
+        <button class="key key-num" data-action="comma" type="button">,</button>
+        <button class="key key-num" data-action="backspace" aria-label="Apagar" type="button">
+          <svg viewBox="0 0 24 24">
+            <path d="M22 3H7c-.69 0-1.23.35-1.59.88L0 12l5.41 8.11c.36.53.9.89 1.59.89h15c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-3 12.59L17.59 17 14 13.41 10.41 17 9 15.59 12.59 12 9 8.41 10.41 7 14 10.59 17.59 7 19 8.41 15.41 12 19 15.59z"/>
+          </svg>
+        </button>
+        <button class="key key-eq" data-action="equals" aria-label="Igual" type="button">=</button>
+      </div>
+    </main>
+
+    <!-- Gaveta de Histórico -->
+    <aside class="history-drawer" id="historyDrawer" aria-label="Histórico de cálculos">
+      <div class="history-header">
+        <div class="history-title-group">
+          <button class="icon-btn" id="btnCloseHistory" aria-label="Voltar" type="button">
+            <svg viewBox="0 0 24 24">
+              <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+            </svg>
+          </button>
+          <h2 class="history-title">Histórico</h2>
+        </div>
+        <div class="history-actions">
+          <button class="history-clear-btn" id="btnDrawerClear" type="button">Limpar</button>
+        </div>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </aside>
+  </div>
+
+  <!-- Modal Escolher Tema -->
+  <div class="modal-backdrop" id="themeModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="themeModalTitle">
+    <div class="modal-card">
+      <h2 class="modal-title" id="themeModalTitle">Escolher tema</h2>
+      <div class="theme-options" role="radiogroup" aria-label="Escolher tema">
+        <label class="theme-option" data-theme-value="light">
+          <input type="radio" name="themePreference" value="light" />
+          <span>Claro</span>
+        </label>
+        <label class="theme-option" data-theme-value="dark">
+          <input type="radio" name="themePreference" value="dark" />
+          <span>Escuro</span>
+        </label>
+        <label class="theme-option" data-theme-value="system">
+          <input type="radio" name="themePreference" value="system" />
+          <span>Padrão do sistema</span>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button class="modal-cancel-btn" id="btnCancelThemeModal" type="button">Cancelar</button>
+        <button class="modal-close-btn" id="btnCloseThemeModal" type="button">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de feedback -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEYS = {
+        history: "calc_material_history_v1",
+        theme: "calc_material_theme_v1"
+      };
+
+      const VALID_THEMES = ["light", "dark", "system"];
+      const mediaQueryDark = window.matchMedia
+        ? window.matchMedia("(prefers-color-scheme: dark)")
+        : { matches: false };
+
+      const state = {
+        expression: "",
+        justEvaluated: false,
+        scientificOpen: false,
+        isDeg: true,
+        isInv: false,
+        history: [],
+        themePreference: "system",
+        themeBeforeModal: "system"
+      };
+
+      const el = {
+        appShell: document.getElementById("appShell"),
+        expressionDisplay: document.getElementById("expressionDisplay"),
+        previewDisplay: document.getElementById("previewDisplay"),
+        modeIndicator: document.getElementById("modeIndicator"),
+        btnToggleSci: document.getElementById("btnToggleSci"),
+        scientificPanel: document.getElementById("scientificPanel"),
+        btnDegRad: document.getElementById("btnDegRad"),
+        btnInv: document.getElementById("btnInv"),
+        btnSin: document.getElementById("btnSin"),
+        btnCos: document.getElementById("btnCos"),
+        btnTan: document.getElementById("btnTan"),
+        btnHistory: document.getElementById("btnHistory"),
+        historyDrawer: document.getElementById("historyDrawer"),
+        btnCloseHistory: document.getElementById("btnCloseHistory"),
+        btnDrawerClear: document.getElementById("btnDrawerClear"),
+        historyList: document.getElementById("historyList"),
+        btnMore: document.getElementById("btnMore"),
+        menuBackdrop: document.getElementById("menuBackdrop"),
+        overflowMenu: document.getElementById("overflowMenu"),
+        menuClearHistory: document.getElementById("menuClearHistory"),
+        menuChooseTheme: document.getElementById("menuChooseTheme"),
+        themeModalBackdrop: document.getElementById("themeModalBackdrop"),
+        btnCancelThemeModal: document.getElementById("btnCancelThemeModal"),
+        btnCloseThemeModal: document.getElementById("btnCloseThemeModal"),
+        toast: document.getElementById("toast")
+      };
+
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => el.toast.classList.remove("show"), 2000);
+      }
+
+      function loadStorage() {
+        try {
+          const savedTheme = localStorage.getItem(STORAGE_KEYS.theme);
+          if (VALID_THEMES.includes(savedTheme)) {
+            state.themePreference = savedTheme;
+          }
+          const rawHistory = localStorage.getItem(STORAGE_KEYS.history);
+          if (rawHistory) {
+            const parsed = JSON.parse(rawHistory);
+            if (Array.isArray(parsed)) state.history = parsed;
+          }
+        } catch (_) {
+          // Ignora restrições de storage em WebViews/iframes
+        }
+      }
+
+      function saveHistory() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(state.history.slice(0, 50)));
+        } catch (_) {
+          // Ignora restrições de storage
+        }
+      }
+
+      function resolveTheme(preference) {
+        if (preference === "system") {
+          return mediaQueryDark.matches ? "dark" : "light";
+        }
+        return preference;
+      }
+
+      function syncThemeRadios(preference) {
+        document.querySelectorAll(".theme-option").forEach((label) => {
+          const value = label.dataset.themeValue;
+          const radio = label.querySelector('input[type="radio"]');
+          const isSelected = value === preference;
+          label.classList.toggle("selected", isSelected);
+          if (radio) radio.checked = isSelected;
+        });
+      }
+
+      function applyTheme(preference, persist = true) {
+        const nextPref = VALID_THEMES.includes(preference) ? preference : "system";
+        state.themePreference = nextPref;
+
+        const resolved = resolveTheme(nextPref);
+        document.documentElement.setAttribute("data-theme", nextPref);
+        document.documentElement.setAttribute("data-resolved-theme", resolved);
+
+        if (persist) {
+          try {
+            localStorage.setItem(STORAGE_KEYS.theme, nextPref);
+          } catch (_) {
+            // Ignora restrições de storage
+          }
+        }
+
+        syncThemeRadios(nextPref);
+      }
+
+      function formatNumberPTBR(num) {
+        if (!Number.isFinite(num)) return "Erro";
+        const rounded = Math.abs(num) < 1e-12 && num !== 0 ? 0 : Number(num.toPrecision(12));
+        return rounded.toLocaleString("pt-BR", { maximumFractionDigits: 10 });
+      }
+
+      function factorial(n) {
+        if (n < 0 || !Number.isInteger(n)) return NaN;
+        if (n > 170) return Infinity;
+        let res = 1;
+        for (let i = 2; i <= n; i++) res *= i;
+        return res;
+      }
+
+      function toRad(angle) {
+        return state.isDeg ? (angle * Math.PI) / 180 : angle;
+      }
+
+      function fromRad(rad) {
+        return state.isDeg ? (rad * 180) / Math.PI : rad;
+      }
+
+      function applyTrig(fn, value) {
+        switch (fn) {
+          case "sin": return Math.sin(toRad(value));
+          case "cos": return Math.cos(toRad(value));
+          case "tan": {
+            const r = toRad(value);
+            if (Math.abs(Math.cos(r)) < 1e-15) return NaN;
+            return Math.tan(r);
+          }
+          case "asin": return fromRad(Math.asin(value));
+          case "acos": return fromRad(Math.acos(value));
+          case "atan": return fromRad(Math.atan(value));
+          default: return NaN;
+        }
+      }
+
+      function tokenize(expr) {
+        const tokens = [];
+        let i = 0;
+
+        while (i < expr.length) {
+          const ch = expr[i];
+
+          if (/\s/.test(ch)) {
+            i++;
+            continue;
+          }
+
+          if (/[0-9,]/.test(ch)) {
+            let numStr = "";
+            while (i < expr.length && /[0-9,]/.test(expr[i])) {
+              numStr += expr[i] === "," ? "." : expr[i];
+              i++;
+            }
+            const val = Number(numStr);
+            if (Number.isNaN(val)) throw new Error("Número inválido");
+            tokens.push({ type: "num", value: val });
+            continue;
+          }
+
+          if (ch === "π") {
+            tokens.push({ type: "num", value: Math.PI });
+            i++;
+            continue;
+          }
+          if (ch === "e") {
+            tokens.push({ type: "num", value: Math.E });
+            i++;
+            continue;
+          }
+
+          const fnMatch = expr.slice(i).match(/^(asin|acos|atan|sin|cos|tan|log|ln|√)/);
+          if (fnMatch) {
+            const raw = fnMatch[1];
+            const fnName = raw === "√" ? "sqrt" : raw;
+            tokens.push({ type: "fn", value: fnName });
+            i += raw.length;
+            continue;
+          }
+
+          if (["+", "−", "-", "×", "*", "÷", "/", "^", "!", "%", "(", ")"].includes(ch)) {
+            let op = ch;
+            if (op === "−") op = "-";
+            if (op === "×") op = "*";
+            if (op === "÷") op = "/";
+            tokens.push({ type: "op", value: op });
+            i++;
+            continue;
+          }
+
+          throw new Error("Caractere inválido");
+        }
+
+        const expanded = [];
+        for (let k = 0; k < tokens.length; k++) {
+          const curr = tokens[k];
+          const prev = expanded[expanded.length - 1];
+
+          if (prev) {
+            const prevCanEnd = prev.type === "num" || (prev.type === "op" && (prev.value === ")" || prev.value === "!" || prev.value === "%"));
+            const currCanStart = curr.type === "num" || curr.type === "fn" || (curr.type === "op" && curr.value === "(");
+            if (prevCanEnd && currCanStart) {
+              expanded.push({ type: "op", value: "*" });
+            }
+          }
+          expanded.push(curr);
+        }
+
+        return expanded;
+      }
+
+      function evaluateExpression(expr) {
+        if (!expr || !expr.trim()) return null;
+
+        const normalizedExpr = expr.replace(/(\d+(?:,\d+)?)\s*([+\-−])\s*(\d+(?:,\d+)?)%/g, (match, base, op, pct) => {
+          const b = Number(base.replace(",", "."));
+          const p = Number(pct.replace(",", "."));
+          const delta = (b * p) / 100;
+          return `${b}${op === "−" ? "-" : op}${delta}`;
+        });
+
+        const tokens = tokenize(normalizedExpr);
+        let pos = 0;
+
+        function peek() {
+          return tokens[pos];
+        }
+
+        function consume() {
+          return tokens[pos++];
+        }
+
+        function parseExpr() {
+          let left = parseTerm();
+          while (peek() && peek().type === "op" && (peek().value === "+" || peek().value === "-")) {
+            const op = consume().value;
+            const right = parseTerm();
+            left = op === "+" ? left + right : left - right;
+          }
+          return left;
+        }
+
+        function parseTerm() {
+          let left = parsePower();
+          while (peek() && peek().type === "op" && (peek().value === "*" || peek().value === "/")) {
+            const op = consume().value;
+            const right = parsePower();
+            if (op === "/") {
+              if (right === 0) throw new Error("Divisão por zero");
+              left = left / right;
+            } else {
+              left = left * right;
+            }
+          }
+          return left;
+        }
+
+        function parsePower() {
+          let base = parseUnary();
+          if (peek() && peek().type === "op" && peek().value === "^") {
+            consume();
+            const exp = parsePower();
+            base = Math.pow(base, exp);
+          }
+          return base;
+        }
+
+        function parseUnary() {
+          if (peek() && peek().type === "op" && (peek().value === "+" || peek().value === "-")) {
+            const op = consume().value;
+            const val = parseUnary();
+            return op === "-" ? -val : val;
+          }
+          return parsePostfix();
+        }
+
+        function parsePostfix() {
+          let val = parsePrimary();
+          while (peek() && peek().type === "op" && (peek().value === "!" || peek().value === "%")) {
+            const op = consume().value;
+            if (op === "!") {
+              val = factorial(val);
+            } else if (op === "%") {
+              val = val / 100;
+            }
+          }
+          return val;
+        }
+
+        function parsePrimary() {
+          const tok = peek();
+          if (!tok) throw new Error("Expressão incompleta");
+
+          if (tok.type === "num") {
+            consume();
+            return tok.value;
+          }
+
+          if (tok.type === "fn") {
+            consume();
+            let arg;
+            if (peek() && peek().type === "op" && peek().value === "(") {
+              consume();
+              arg = parseExpr();
+              if (peek() && peek().type === "op" && peek().value === ")") {
+                consume();
+              }
+            } else {
+              arg = parseUnary();
+            }
+
+            switch (tok.value) {
+              case "sqrt":
+                if (arg < 0) throw new Error("Raiz negativa");
+                return Math.sqrt(arg);
+              case "log":
+                if (arg <= 0) throw new Error("Log inválido");
+                return Math.log10(arg);
+              case "ln":
+                if (arg <= 0) throw new Error("Ln inválido");
+                return Math.log(arg);
+              case "sin":
+              case "cos":
+              case "tan":
+              case "asin":
+              case "acos":
+              case "atan":
+                return applyTrig(tok.value, arg);
+              default:
+                throw new Error("Função desconhecida");
+            }
+          }
+
+          if (tok.type === "op" && tok.value === "(") {
+            consume();
+            const val = parseExpr();
+            if (peek() && peek().type === "op" && peek().value === ")") {
+              consume();
+            }
+            return val;
+          }
+
+          throw new Error("Token inesperado");
+        }
+
+        const result = parseExpr();
+        if (!Number.isFinite(result) || Number.isNaN(result)) {
+          throw new Error("Resultado indefinido");
+        }
+        return result;
+      }
+
+      function updateTrigLabels() {
+        el.btnSin.textContent = state.isInv ? "sin⁻¹" : "sin";
+        el.btnSin.dataset.fn = state.isInv ? "asin" : "sin";
+
+        el.btnCos.textContent = state.isInv ? "cos⁻¹" : "cos";
+        el.btnCos.dataset.fn = state.isInv ? "acos" : "cos";
+
+        el.btnTan.textContent = state.isInv ? "tan⁻¹" : "tan";
+        el.btnTan.dataset.fn = state.isInv ? "atan" : "tan";
+
+        el.btnInv.classList.toggle("active-state", state.isInv);
+        el.btnDegRad.textContent = state.isDeg ? "Deg" : "Rad";
+        el.modeIndicator.textContent = (state.isDeg ? "DEG" : "RAD") + (state.isInv ? " · INV" : "");
+      }
+
+      function toggleScientific() {
+        state.scientificOpen = !state.scientificOpen;
+        el.scientificPanel.classList.toggle("open", state.scientificOpen);
+        el.btnToggleSci.classList.toggle("expanded", state.scientificOpen);
+        el.appShell.classList.toggle("sci-open", state.scientificOpen);
+        el.btnToggleSci.setAttribute(
+          "aria-label",
+          state.scientificOpen ? "Recolher teclado científico" : "Expandir teclado científico"
+        );
+        const icon = document.getElementById("toggleSciIcon");
+        if (icon) {
+          icon.innerHTML = state.scientificOpen
+            ? '<polyline points="8 9 12 13 16 9"></polyline><polyline points="8 17 12 13 16 17"></polyline>'
+            : '<polyline points="7 10 12 5 17 10"></polyline><polyline points="7 14 12 19 17 14"></polyline>';
+        }
+      }
+
+      function updateDisplay() {
+        el.expressionDisplay.textContent = state.expression;
+        el.expressionDisplay.classList.toggle("compact", state.expression.length > 14);
+        el.expressionDisplay.scrollLeft = el.expressionDisplay.scrollWidth;
+
+        el.previewDisplay.classList.remove("error");
+
+        if (!state.expression) {
+          el.previewDisplay.textContent = "";
+          return;
+        }
+
+        const openCount = (state.expression.match(/\(/g) || []).length;
+        const closeCount = (state.expression.match(/\)/g) || []).length;
+        const balanced = state.expression + ")".repeat(Math.max(0, openCount - closeCount));
+
+        try {
+          const val = evaluateExpression(balanced);
+          el.previewDisplay.textContent = val !== null ? "= " + formatNumberPTBR(val) : "";
+        } catch (_) {
+          el.previewDisplay.textContent = "";
+        }
+      }
+
+      function insertValue(val) {
+        const isOperator = ["+", "−", "×", "÷", "^"].includes(val);
+        const isFunction = val.endsWith("(");
+
+        if (state.justEvaluated) {
+          if (isOperator) {
+            state.justEvaluated = false;
+          } else if (isFunction) {
+            state.expression = val;
+            state.justEvaluated = false;
+            updateDisplay();
+            return;
+          } else {
+            state.expression = "";
+            state.justEvaluated = false;
+          }
+        }
+
+        const lastChar = state.expression.slice(-1);
+        if (isOperator && ["+", "−", "×", "÷", "^"].includes(lastChar)) {
+          state.expression = state.expression.slice(0, -1) + val;
+          updateDisplay();
+          return;
+        }
+
+        state.expression += val;
+        updateDisplay();
+      }
+
+      function insertSmartParen() {
+        if (state.justEvaluated) {
+          state.expression = "(";
+          state.justEvaluated = false;
+          updateDisplay();
+          return;
+        }
+
+        const openCount = (state.expression.match(/\(/g) || []).length;
+        const closeCount = (state.expression.match(/\)/g) || []).length;
+        const lastChar = state.expression.slice(-1);
+        const canClose = openCount > closeCount && /[0-9πe)!%]/.test(lastChar);
+
+        state.expression += canClose ? ")" : "(";
+        updateDisplay();
+      }
+
+      function insertComma() {
+        if (state.justEvaluated) {
+          state.expression = "0,";
+          state.justEvaluated = false;
+          updateDisplay();
+          return;
+        }
+        const parts = state.expression.split(/[+\-−×÷^()√πe!%]/);
+        const currentNum = parts[parts.length - 1] || "";
+        if (currentNum.includes(",")) return;
+        state.expression += !currentNum ? "0," : ",";
+        updateDisplay();
+      }
+
+      function clearAll() {
+        state.expression = "";
+        state.justEvaluated = false;
+        el.previewDisplay.classList.remove("error");
+        updateDisplay();
+      }
+
+      function backspace() {
+        if (!state.expression) return;
+        const fnMatch = state.expression.match(/(asin\(|acos\(|atan\(|sin\(|cos\(|tan\(|log\(|ln\(|√\()$/);
+        if (fnMatch) {
+          state.expression = state.expression.slice(0, -fnMatch[0].length);
+        } else {
+          state.expression = state.expression.slice(0, -1);
+        }
+        state.justEvaluated = false;
+        updateDisplay();
+      }
+
+      function calculateEquals() {
+        if (!state.expression.trim()) return;
+
+        const openCount = (state.expression.match(/\(/g) || []).length;
+        const closeCount = (state.expression.match(/\)/g) || []).length;
+        const exprToEval = state.expression + ")".repeat(Math.max(0, openCount - closeCount));
+
+        try {
+          const result = evaluateExpression(exprToEval);
+          const formatted = formatNumberPTBR(result);
+
+          state.history.unshift({
+            expr: exprToEval,
+            result: formatted,
+            ts: Date.now()
+          });
+          saveHistory();
+          renderHistory();
+
+          state.expression = formatted;
+          state.justEvaluated = true;
+          el.previewDisplay.textContent = "";
+          el.previewDisplay.classList.remove("error");
+          el.expressionDisplay.textContent = state.expression;
+          el.expressionDisplay.classList.toggle("compact", state.expression.length > 14);
+        } catch (err) {
+          el.previewDisplay.textContent = err.message || "Erro na expressão";
+          el.previewDisplay.classList.add("error");
+        }
+      }
+
+      function renderHistory() {
+        if (!state.history.length) {
+          el.historyList.innerHTML = `
+            <div class="history-empty">
+              <svg width="44" height="44" viewBox="0 0 24 24" fill="currentColor" opacity="0.45">
+                <path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18z"/>
+              </svg>
+              <span>Nenhum cálculo no histórico</span>
+            </div>
+          `;
+          return;
+        }
+
+        el.historyList.innerHTML = state.history
+          .map((item, idx) => `
+            <button class="history-item" data-history-index="${idx}" type="button">
+              <div class="history-expr">${escapeHtml(item.expr)}</div>
+              <div class="history-res">= ${escapeHtml(item.result)}</div>
+            </button>
+          `)
+          .join("");
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function clearHistory() {
+        state.history = [];
+        saveHistory();
+        renderHistory();
+        showToast("Histórico limpo");
+      }
+
+      function openMenu() {
+        el.overflowMenu.classList.add("open");
+        el.menuBackdrop.classList.add("open");
+      }
+
+      function closeMenu() {
+        el.overflowMenu.classList.remove("open");
+        el.menuBackdrop.classList.remove("open");
+      }
+
+      function openHistoryDrawer() {
+        closeMenu();
+        renderHistory();
+        el.historyDrawer.classList.add("open");
+      }
+
+      function closeHistoryDrawer() {
+        el.historyDrawer.classList.remove("open");
+      }
+
+      function openThemeModal() {
+        closeMenu();
+        state.themeBeforeModal = state.themePreference;
+        syncThemeRadios(state.themePreference);
+        el.themeModalBackdrop.classList.add("open");
+      }
+
+      function cancelThemeModal() {
+        applyTheme(state.themeBeforeModal, true);
+        el.themeModalBackdrop.classList.remove("open");
+      }
+
+      function closeThemeModal() {
+        el.themeModalBackdrop.classList.remove("open");
+      }
+
+      document.querySelectorAll(".key").forEach((key) => {
+        key.addEventListener("click", () => {
+          const action = key.dataset.action;
+          if (action === "insert") insertValue(key.dataset.value);
+          else if (action === "paren") insertSmartParen();
+          else if (action === "comma") insertComma();
+          else if (action === "clear") clearAll();
+          else if (action === "backspace") backspace();
+          else if (action === "equals") calculateEquals();
+          else if (action === "toggle-deg") {
+            state.isDeg = !state.isDeg;
+            updateTrigLabels();
+            updateDisplay();
+          } else if (action === "toggle-inv") {
+            state.isInv = !state.isInv;
+            updateTrigLabels();
+          } else if (action === "trig") {
+            insertValue(key.dataset.fn + "(");
+          }
+        });
+      });
+
+      el.btnToggleSci.addEventListener("click", toggleScientific);
+      el.btnHistory.addEventListener("click", openHistoryDrawer);
+      el.btnCloseHistory.addEventListener("click", closeHistoryDrawer);
+      el.btnDrawerClear.addEventListener("click", clearHistory);
+
+      el.historyList.addEventListener("click", (e) => {
+        const item = e.target.closest(".history-item");
+        if (!item) return;
+        const idx = Number(item.dataset.historyIndex);
+        const entry = state.history[idx];
+        if (entry) {
+          state.expression = entry.result;
+          state.justEvaluated = true;
+          closeHistoryDrawer();
+          updateDisplay();
+        }
+      });
+
+      el.btnMore.addEventListener("click", () => {
+        if (el.overflowMenu.classList.contains("open")) closeMenu();
+        else openMenu();
+      });
+      el.menuBackdrop.addEventListener("click", closeMenu);
+
+      el.menuClearHistory.addEventListener("click", () => {
+        closeMenu();
+        clearHistory();
+      });
+
+      el.menuChooseTheme.addEventListener("click", openThemeModal);
+      el.btnCancelThemeModal.addEventListener("click", cancelThemeModal);
+      el.btnCloseThemeModal.addEventListener("click", closeThemeModal);
+      el.themeModalBackdrop.addEventListener("click", (e) => {
+        if (e.target === el.themeModalBackdrop) cancelThemeModal();
+      });
+
+      document.querySelectorAll('.theme-option input[type="radio"]').forEach((radio) => {
+        radio.addEventListener("change", () => {
+          applyTheme(radio.value, true);
+          showToast("Tema atualizado");
+        });
+      });
+
+      const handleSystemThemeChange = () => {
+        if (state.themePreference === "system") {
+          applyTheme("system", false);
+        }
+      };
+      if (typeof mediaQueryDark.addEventListener === "function") {
+        mediaQueryDark.addEventListener("change", handleSystemThemeChange);
+      } else if (typeof mediaQueryDark.addListener === "function") {
+        mediaQueryDark.addListener(handleSystemThemeChange);
+      }
+
+      window.addEventListener("keydown", (e) => {
+        if (el.themeModalBackdrop.classList.contains("open")) {
+          if (e.key === "Escape") cancelThemeModal();
+          return;
+        }
+        if (el.historyDrawer.classList.contains("open")) {
+          if (e.key === "Escape") closeHistoryDrawer();
+          return;
+        }
+
+        if (/^[0-9]$/.test(e.key)) insertValue(e.key);
+        else if (e.key === "," || e.key === ".") insertComma();
+        else if (e.key === "+") insertValue("+");
+        else if (e.key === "-") insertValue("−");
+        else if (e.key === "*") insertValue("×");
+        else if (e.key === "/") {
+          e.preventDefault();
+          insertValue("÷");
+        } else if (e.key === "(" || e.key === ")") insertValue(e.key);
+        else if (e.key === "%") insertValue("%");
+        else if (e.key === "^") insertValue("^");
+        else if (e.key === "Enter" || e.key === "=") {
+          e.preventDefault();
+          calculateEquals();
+        } else if (e.key === "Backspace") backspace();
+        else if (e.key === "Escape" || e.key.toLowerCase() === "c") clearAll();
+      });
+
+      loadStorage();
+      applyTheme(state.themePreference, false);
+      updateTrigLabels();
+      renderHistory();
+      updateDisplay();
+    })();
+  </script>
+</body>
+</html>
